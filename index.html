@@ -144,34 +144,6 @@
       color: #fff;
     }
     .hero p { margin: 0 0 14px; color: var(--muted); max-width: 78ch; }
-    .hero-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .hero-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .hero-link.primary {
-      background: linear-gradient(135deg, rgba(255, 97, 127, 0.22), rgba(56, 189, 248, 0.22));
-      border-color: var(--accent-2);
-      color: #fff;
-    }
-    .hero-link:hover {
-      border-color: var(--accent-2);
-      color: #fff;
-      text-decoration: none;
-    }
     .endpoint-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -368,9 +340,6 @@
           nav: ["Quick Start", "Endpoints", "Limits & Solana", "MCP & iframe", "Terms"],
           heroTitle: "Agent2Avatar Overview",
           heroDesc: "Send speech requests from any AI agent via REST API or Streamable HTTP MCP to play lip-synced 3D VRM avatar speech in a browser or iframe viewer.",
-          fullRefBtn: "Full Reference & Code Samples (GitHub README.md)",
-          viewerBtn: "3D Avatar Viewer",
-          noticesBtn: "Third-Party Notices",
           epApi: "API Base URL", epMcp: "MCP Endpoint (POST only)", epViewer: "3D Avatar Viewer", epWs: "WebSocket Stream",
           epRecipient: "Solana Merchant Address", epRef: "Full Reference (English)",
           sQuick: "1. Quick Start (1st Utterance Free Trial)",
@@ -418,9 +387,6 @@
           nav: ["クイックスタート", "エンドポイント", "制限・Solana決済", "MCP・iframe", "規約・クレジット"],
           heroTitle: "Agent2Avatar 概要ガイド",
           heroDesc: "AIエージェントから REST API または Streamable HTTP MCP 経由で発話を送信し、ブラウザや iframe 上の 3D VRM アバターでリップシンク付き音声を即時再生するシステムです。",
-          fullRefBtn: "完全仕様・サンプルコードを見る（GitHub README.md）",
-          viewerBtn: "3D アバタービューア",
-          noticesBtn: "サードパーティライセンス",
           epApi: "API ベースURL", epMcp: "MCP エンドポイント（POST専用）", epViewer: "3D アバタービューア", epWs: "WebSocket 接続先",
           epRecipient: "Solana 受取アドレス", epRef: "完全リファレンス（英語正本）",
           sQuick: "1. クイックスタート（初回1発話 無料トライアル）",
@@ -468,9 +434,6 @@
           nav: ["快速开始", "接口概览", "限额与支付", "MCP 与 iframe", "条款与致谢"],
           heroTitle: "Agent2Avatar 开发者概览",
           heroDesc: "通过 REST API 或 Streamable HTTP MCP 从 AI 智能体发送播报请求，在浏览器或 iframe 中驱动支持口型同步的 3D VRM 虚拟形象。",
-          fullRefBtn: "查看完整英文参考与代码示例（GitHub README.md）",
-          viewerBtn: "3D 虚拟形象界面",
-          noticesBtn: "第三方许可声明",
           epApi: "API 基础地址", epMcp: "MCP 接口（仅 POST）", epViewer: "3D 虚拟形象界面", epWs: "WebSocket 流地址",
           epRecipient: "Solana 收款地址", epRef: "完整英文文档（GitHub）",
           sQuick: "1. 快速开始（首句免费试用）",
@@ -518,9 +481,6 @@
           nav: ["Inicio Rápido", "Endpoints", "Límites y Solana", "MCP e iframe", "Términos"],
           heroTitle: "Resumen de Agent2Avatar",
           heroDesc: "Envía texto desde agentes de IA mediante REST API o Streamable HTTP MCP para reproducir voz sintetizada y sincronización labial en un avatar 3D VRM en navegador o iframe.",
-          fullRefBtn: "Ver referencia completa y ejemplos (GitHub README.md)",
-          viewerBtn: "Visor de Avatar 3D",
-          noticesBtn: "Avisos de Terceros",
           epApi: "URL Base API", epMcp: "Endpoint MCP (solo POST)", epViewer: "Visor Avatar 3D", epWs: "Flujo WebSocket",
           epRecipient: "Dirección Solana receptora", epRef: "Referencia completa (Inglés)",
           sQuick: "1. Inicio Rápido (1.ª locución gratuita)",
@@ -568,9 +528,6 @@
           nav: ["Démarrage", "Endpoints", "Limites & Solana", "MCP & iframe", "Conditions"],
           heroTitle: "Aperçu Agent2Avatar",
           heroDesc: "Envoyez des requêtes vocales depuis vos agents IA via REST API ou Streamable HTTP MCP pour animer un avatar 3D VRM avec synchronisation labiale dans un navigateur ou un iframe.",
-          fullRefBtn: "Voir la référence complète & exemples (GitHub README.md)",
-          viewerBtn: "Viewer Avatar 3D",
-          noticesBtn: "Mentions tierces",
           epApi: "URL Base API", epMcp: "Endpoint MCP (POST seul)", epViewer: "Viewer Avatar 3D", epWs: "Flux WebSocket",
           epRecipient: "Adresse Solana destinataire", epRef: "Référence complète (Anglais)",
           sQuick: "1. Démarrage rapide (1er énoncé gratuit)",
@@ -618,9 +575,6 @@
           nav: ["Início Rápido", "Endpoints", "Limites e Solana", "MCP e iframe", "Termos"],
           heroTitle: "Visão Geral do Agent2Avatar",
           heroDesc: "Envie falas de agentes de IA via API REST ou MCP Streamable HTTP para reproduzir áudio sintetizado e sincronização labial em um avatar 3D VRM no navegador ou iframe.",
-          fullRefBtn: "Ver referência completa e códigos (GitHub README.md)",
-          viewerBtn: "Visualizador Avatar 3D",
-          noticesBtn: "Avisos de Terceiros",
           epApi: "URL Base da API", epMcp: "Endpoint MCP (apenas POST)", epViewer: "Visualizador 3D", epWs: "Fluxo WebSocket",
           epRecipient: "Endereço Solana recebedor", epRef: "Referência completa (Inglês)",
           sQuick: "1. Início Rápido (1.ª fala gratuita)",

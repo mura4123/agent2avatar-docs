@@ -203,7 +203,7 @@ async function extendSession(sessionUuid, payer) {
 - **JSON Payload Limit**: Maximum **3 KB (`3072` bytes)** across `/api/speak`, `/api/keepalive`, `/api/retry-payment`, and `/mcp` (`413 Payload Too Large` if exceeded).
 - **Length & Content**: `1–250` trimmed characters containing at least one letter or number (punctuation/symbols alone are rejected).
 - **Single Sentence**: Only one sentence per request. A leading greeting/interjection (`<= 15` chars followed by `!` / `?`) plus one main sentence is permitted, and common abbreviations (`Mr.`, `Mrs.`, `Ms.`, `Dr.`, `Prof.`, `Sr.`, `Jr.`, `St.`, `vs.`, `etc.`, `e.g.`, `i.e.`) and decimal numbers are allowed.
-- **Forbidden Elements**: Control characters and newlines (`\n`, `\r`, `\u0085`, `\u2028`, `\u2029`), HTML/JS tags, emojis (`\p{Extended_Pictographic}`), Markdown lists (`- `, `* `, `1. `), and symbols `` `@#$%^&*_~\|/<>{}[]=+\ ``.
+- **Forbidden Elements**: Control characters and newlines (`\n`, `\r`, `\u0085`, `\u2028`, `\u2029`), HTML/JS tags, emojis (`\p{Extended_Pictographic}`), Markdown lists (`- `, `* `, `1. `), and symbols `` `@#$%^&*_~|\/<>{}[]=+ ``.
 
 ---
 
