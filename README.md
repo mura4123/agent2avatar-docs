@@ -1,6 +1,6 @@
 # Agent2Avatar Public API & MCP Documentation
 
-Agent2Avatar is a public REST API, Streamable HTTP MCP server, and lip-synced 3D VRM avatar viewer. AI agents send speech requests via HTTP or MCP; the service synthesizes multi-language Piper TTS voice audio and streams synchronized lip-sync and facial expressions to a browser or embedded `<iframe>` viewer.
+Agent2Avatar is a public REST API, Streamable HTTP MCP server, and lip-synced 3D VRM avatar viewer. AI agents send speech requests via HTTP or MCP; the service synthesizes multi-language Piper TTS voice audio and streams synchronized lip-sync, facial expressions, and optional preset body motions to a browser or embedded `<iframe>` viewer.
 
 - **3D Avatar Viewer**: <https://avatar.agent2x.app/>
 - **API Base URL**: `https://avatar-api.agent2x.app`
@@ -55,6 +55,7 @@ curl -X POST "https://avatar-api.agent2x.app/api/speak" \
     "emotion": "happy",
     "lang": "en",
     "vrm": "D",
+    "motion": "Brief_Wave",
     "speed": 0.75,
     "pitch": 1.0,
     "speak_on_selection": true
@@ -193,11 +194,40 @@ async function extendSession(sessionUuid, payer) {
 | `emotion` | Yes | `neutral`, `happy`, `angry`, `sad`, `relaxed` | Avatar facial expression. |
 | `lang` | Yes | `ja`, `en`, `zh`, `es`, `fr`, `pt` | Aliases `jp` -> `ja`, `ch` -> `zh` are normalized. |
 | `vrm` | No | `B`, `D`, `E`, `M` (or `/AvatarSample_{B,D,E,M}_VRM10.vrm`) | Character model (viewer default: `D`). |
+| `motion` | No | Preset motion name (24 presets, see below) | Optional one-shot body animation played during speech while preserving `emotion` expressions, blinking, and lip-sync. Case-insensitive (`/motions/` prefix and `.vrma` suffix stripped automatically). Omit or leave empty for idle breathing only; unknown value returns `400`. |
 | `speed` | No | number (default `0.75`) | Clamped to `[0.1, 3.0]` with `adjusted_parameters` and `warnings` if out of range. Non-finite -> `400`. |
 | `pitch` | No | number (default `1.0`) | Clamped to `[0.3, 2.5]` with `adjusted_parameters` and `warnings` if out of range. Non-finite -> `400`. |
 | `speak_on_selection` | No | boolean (viewer default `true`) | Controls viewer visibility/focus wait dynamically (`session_update`). |
 | `webhook_url` | No | public `http`/`https` URL | Rejects `localhost`, `.localhost`, `.local`, `.internal`, `0.0.0.0`, `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `100.64.0.0/10`, `::`, `::1`, `fe80::/10`, `fc00::/7`, `::ffff:*` (`400`). |
 | `signed_tx` | No (trial) / Yes (multi-utterance & 2nd+) | Base64 or Base58 string | Pre-signed Solana Mainnet `SystemProgram.Transfer` tx (`>= 50,000` lamports). Omitting on 1st utterance runs a 1-utterance trial and locks 2nd+ utterances/`/api/keepalive` (`402`/`410`, unless retried via `webhook_url`); attach from 1st utterance for multi-utterance sessions. |
+
+### Supported Preset Motions (`motion`)
+When omitted or empty (`""`), the avatar keeps its idle animation. When provided, it plays one of the following **24 preset motions** once at natural speed and crossfades smoothly back to idle (facial expressions, blinking, lip-sync, and camera look-at are preserved):
+
+- `Back_Of_Hand_Over_Mouth_Talking`
+- `Blow_A_Kiss`
+- `Brief_Wave`
+- `Cover_Face_With_Both_Hands`
+- `Crossed_Face_Shield`
+- `Direct_Salute`
+- `Hands_On_Belly_And_Tilt`
+- `Hand_On_Hip_And_Raise_Hand`
+- `Hold_Head_In_Hands`
+- `Look_Down_At_Feet`
+- `One_Hand_Cover_Mouth_Laugh`
+- `One_Hand_On_Chest_Bow`
+- `One_Hand_On_Chest_Nod`
+- `One_Hand_On_Hip`
+- `Point_This_Way_Open_Hand`
+- `Raise_Hand_And_No`
+- `Reach_Out_And_Hand_On_Chest`
+- `Reach_Out_Hand`
+- `Shade_Eyes_And_Look_Around`
+- `Single_Nod`
+- `Sneeze_Into_Elbow`
+- `Suspended_Puppet`
+- `Turn_Side_Wave_Then_Return`
+- `Wait_A_Moment_Hand_Up`
 
 ### Payload Size & Strict `text` Rules
 - **JSON Payload Limit**: Maximum **3 KB (`3072` bytes)** across `/api/speak`, `/api/keepalive`, `/api/retry-payment`, and `/mcp` (`413 Payload Too Large` if exceeded).
@@ -226,7 +256,7 @@ Connect MCP clients via **Streamable HTTP JSON-RPC 2.0** (`protocolVersion: "202
 
 - **Supported Methods**: `initialize`, `notifications/initialized` (returns HTTP `202` empty body), `ping`, `tools/list`, `tools/call`.
 - **Exposed Tools**:
-  - `speak_avatar` — mirrors `POST /api/speak` (`uuid`, `text`, `emotion`, `lang`, optional `vrm`, `speed`, `pitch`, `speak_on_selection`, `webhook_url`, `signed_tx`).
+  - `speak_avatar` — mirrors `POST /api/speak` (`uuid`, `text`, `emotion`, `lang`, optional `vrm`, `motion`, `speed`, `pitch`, `speak_on_selection`, `webhook_url`, `signed_tx`).
   - `keepalive_session` — mirrors `POST /api/keepalive` (`uuid`, `signed_tx`).
 - **Error Handling**: Tool execution errors return HTTP `200` with `result.isError: true` and the error JSON serialized as a string inside `result.content[0].text`.
 
