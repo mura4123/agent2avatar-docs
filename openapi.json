@@ -1,0 +1,665 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Agent2Avatar Public API",
+    "version": "1.0.0",
+    "description": "Public REST API and Streamable HTTP MCP server for controlling a lip-synced 3D VRM avatar with 6-language Piper TTS, facial expressions, and 24 preset body motions. Viewer connects via wss://avatar-api.agent2x.app/ws?token=<one_time_token>. Every new UUID v4 session receives its 1st utterance free without signed_tx; paid utterances (2nd+ or multi-utterance sessions from the 1st call) and /api/keepalive require a pre-signed Solana Mainnet SystemProgram.Transfer transaction of 50,000 lamports (0.00005 SOL) to 83bSzXaGbx9WzHRJXZpERtKt71EnyQrJ5mdyG2WM9dGV. No SOL is charged on validation, replay, synthesis, rate-limit, or failed keepalive responses.",
+    "termsOfService": "https://avatar-docs.agent2x.app/#terms",
+    "contact": {
+      "name": "Agent2Avatar Documentation",
+      "url": "https://avatar-docs.agent2x.app/"
+    },
+    "license": {
+      "name": "AS-IS Public Service & Third-Party OSS Notices",
+      "url": "https://avatar.agent2x.app/THIRD-PARTY-NOTICES.txt"
+    },
+    "x-apisguru-categories": [
+      "media",
+      "developer_tools"
+    ]
+  },
+  "externalDocs": {
+    "description": "Complete API, MCP, Solana Payment, Webhook & iframe Reference (GitHub README.md)",
+    "url": "https://github.com/mura4123/agent2avatar-docs/blob/main/README.md"
+  },
+  "servers": [
+    {
+      "url": "https://avatar-api.agent2x.app",
+      "description": "Production API & MCP Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Speech",
+      "description": "Enqueue avatar TTS synthesis and manage session lifetime"
+    },
+    {
+      "name": "Payments",
+      "description": "Solana payment retry handling"
+    },
+    {
+      "name": "MCP",
+      "description": "Model Context Protocol (Streamable HTTP JSON-RPC 2.0)"
+    },
+    {
+      "name": "Health",
+      "description": "Service health check"
+    }
+  ],
+  "paths": {
+    "/api/speak": {
+      "post": {
+        "tags": ["Speech"],
+        "operationId": "speakAvatar",
+        "summary": "Enqueue avatar speech synthesis",
+        "description": "Validates input (max JSON size 3072 bytes; rate limit 1 req/sec per IP and UUID), starts asynchronous Piper TTS synthesis, and returns a single-use launch_url when client_connected is false. When client_connected is true, launch_url is omitted and audio streams directly to the active viewer. Reuse the same UUID v4 across a session.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeakRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Speech request accepted for asynchronous synthesis and delivery.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeakAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON, UUID v4, text rules, parameter enum/type, or forbidden webhook_url.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Prior utterance in this session is unpaid; subsequent utterances are rejected and session terminates (0 SOL charged).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Session already terminated or permanently failed (0 SOL charged).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON request body exceeds 3072 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (1 req/sec per IP or UUID) or queue capacity reached (3 unsettled / 5 settled).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/keepalive": {
+      "post": {
+        "tags": ["Speech"],
+        "operationId": "keepaliveSession",
+        "summary": "Extend a settled session without speaking",
+        "description": "Extends an already-settled session inactivity timeout (11 minutes) and queued item retention (10 minutes) without synthesizing speech. Requires a valid Solana Mainnet signed_tx (50,000 lamports). If verification or RPC broadcast fails, returns an error without disconnecting the active WebSocket session.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeepAliveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session deadlines extended successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeepAliveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or local Solana transaction verification failed (0 SOL charged).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Solana RPC transaction broadcast failed (0 SOL charged; existing WebSocket remains active).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Session is unsettled (keepalive requires >= 1 settled utterance) or duplicate transaction signature detected (0 SOL charged).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Session not found, expired, or permanently failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON request body exceeds 3072 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (1 req/sec per IP or UUID).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/retry-payment": {
+      "post": {
+        "tags": ["Payments"],
+        "operationId": "retryPayment",
+        "summary": "Submit replacement Solana transaction within retry window",
+        "description": "Submits a replacement signed_tx once per queue item within 10 seconds after receiving a payment_retry_required webhook. Rate limit: 500 ms per IP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryPaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Replacement transaction accepted for asynchronous verification and broadcast.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryPaymentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid uuid, item_id, or signed_tx.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Queue item not found or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Item is not awaiting payment retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Session already terminated or permanently failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON request body exceeds 3072 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (500 ms per IP).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "tags": ["MCP"],
+        "operationId": "mcpJsonRpc",
+        "summary": "Streamable HTTP MCP JSON-RPC 2.0 endpoint",
+        "description": "Handles MCP JSON-RPC 2.0 requests (initialize, notifications/initialized, ping, tools/list, tools/call). Exposes tools speak_avatar and keepalive_session. GET requests return HTTP 405 Method Not Allowed with Allow: POST.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpJsonRpcRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response object. Tool execution errors return HTTP 200 with result.isError=true.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpJsonRpcResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted JSON-RPC notification (empty body)."
+          },
+          "400": {
+            "description": "Malformed JSON payload (JSON-RPC parse error -32700).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpJsonRpcResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON request body exceeds 3072 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpJsonRpcResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "operationId": "getHealth",
+        "summary": "Service health check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SpeakRequest": {
+        "type": "object",
+        "required": ["uuid", "text", "emotion", "lang"],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID v4 session identifier (reuse across requests in the same session)."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Single sentence to speak (1-250 chars; no newlines, HTML tags, emojis, or Markdown)."
+          },
+          "emotion": {
+            "type": "string",
+            "enum": ["neutral", "happy", "angry", "sad", "relaxed"],
+            "description": "Avatar facial expression."
+          },
+          "lang": {
+            "type": "string",
+            "enum": ["ja", "jp", "en", "zh", "ch", "es", "fr", "pt"],
+            "description": "Speech and UI language (jp->ja and ch->zh aliases normalized)."
+          },
+          "vrm": {
+            "type": "string",
+            "enum": ["B", "D", "E", "M"],
+            "description": "Optional preset character model (default: viewer preset D)."
+          },
+          "motion": {
+            "type": "string",
+            "enum": [
+              "Back_Of_Hand_Over_Mouth_Talking",
+              "Blow_A_Kiss",
+              "Brief_Wave",
+              "Cover_Face_With_Both_Hands",
+              "Crossed_Face_Shield",
+              "Direct_Salute",
+              "Hands_On_Belly_And_Tilt",
+              "Hand_On_Hip_And_Raise_Hand",
+              "Hold_Head_In_Hands",
+              "Look_Down_At_Feet",
+              "One_Hand_Cover_Mouth_Laugh",
+              "One_Hand_On_Chest_Bow",
+              "One_Hand_On_Chest_Nod",
+              "One_Hand_On_Hip",
+              "Point_This_Way_Open_Hand",
+              "Raise_Hand_And_No",
+              "Reach_Out_And_Hand_On_Chest",
+              "Reach_Out_Hand",
+              "Shade_Eyes_And_Look_Around",
+              "Single_Nod",
+              "Sneeze_Into_Elbow",
+              "Suspended_Puppet",
+              "Turn_Side_Wave_Then_Return",
+              "Wait_A_Moment_Hand_Up"
+            ],
+            "description": "Optional one-shot preset body motion played during speech."
+          },
+          "speed": {
+            "type": "number",
+            "default": 0.75,
+            "minimum": 0.1,
+            "maximum": 3.0,
+            "description": "Speech speed (finite number; out-of-range values are clamped to [0.1, 3.0] with warnings)."
+          },
+          "pitch": {
+            "type": "number",
+            "default": 1.0,
+            "minimum": 0.3,
+            "maximum": 2.5,
+            "description": "Speech pitch (finite number; out-of-range values are clamped to [0.3, 2.5] with warnings)."
+          },
+          "speak_on_selection": {
+            "type": "boolean",
+            "default": true,
+            "description": "Pause speech while the user interacts with another browser tab/window."
+          },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Optional public HTTP/HTTPS callback URL for payment retry, settlement, and disconnect notifications."
+          },
+          "signed_tx": {
+            "type": "string",
+            "description": "Pre-signed Solana Mainnet SystemProgram.Transfer transaction (Base64 or Base58, >= 50,000 lamports)."
+          }
+        }
+      },
+      "SpeakAcceptedResponse": {
+        "type": "object",
+        "required": ["status", "uuid", "client_connected", "total_queue_count"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["accepted"]
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "client_connected": {
+            "type": "boolean"
+          },
+          "launch_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Returned only when client_connected is false."
+          },
+          "total_queue_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "adjusted_parameters": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "KeepAliveRequest": {
+        "type": "object",
+        "required": ["uuid", "signed_tx"],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "signed_tx": {
+            "type": "string",
+            "description": "Pre-signed Solana Mainnet transaction (Base64 or Base58, >= 50,000 lamports)."
+          }
+        }
+      },
+      "KeepAliveResponse": {
+        "type": "object",
+        "required": ["status", "uuid", "client_connected", "payment_executed", "alarm_expires_at"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["extended"]
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "client_connected": {
+            "type": "boolean"
+          },
+          "payment_executed": {
+            "type": "boolean"
+          },
+          "tx_hash": {
+            "type": "string"
+          },
+          "alarm_expires_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "RetryPaymentRequest": {
+        "type": "object",
+        "required": ["uuid", "item_id", "signed_tx"],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "signed_tx": {
+            "type": "string"
+          }
+        }
+      },
+      "RetryPaymentResponse": {
+        "type": "object",
+        "required": ["status", "item_id"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["retry_processing"]
+          },
+          "item_id": {
+            "type": "string"
+          }
+        }
+      },
+      "McpJsonRpcRequest": {
+        "type": "object",
+        "required": ["jsonrpc", "method"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "enum": ["2.0"]
+          },
+          "id": {
+            "description": "JSON-RPC request identifier (string or integer); omit for notifications."
+          },
+          "method": {
+            "type": "string",
+            "description": "MCP method name (initialize, notifications/initialized, ping, tools/list, tools/call)."
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "McpJsonRpcResponse": {
+        "type": "object",
+        "required": ["jsonrpc"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "enum": ["2.0"]
+          },
+          "id": {
+            "nullable": true
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status", "service", "version"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "healthy"
+          },
+          "service": {
+            "type": "string",
+            "example": "Agent2Avatar"
+          },
+          "version": {
+            "type": "string",
+            "example": "1.0.0"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "payment_executed": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent2Avatar — Overview &amp; Quick Start</title>
+  <meta name="description" content="Public overview, endpoints, quick start, Solana micropayments, MCP, and iframe guide for Agent2Avatar (3D VRM lip-synced avatar viewer)." />
+  <link rel="icon" href="https://avatar.agent2x.app/favicon.ico" />
+  <link rel="canonical" href="https://avatar-docs.agent2x.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Agent2Avatar Docs" />
+  <meta property="og:title" content="Agent2Avatar — Overview &amp; Quick Start" />
+  <meta property="og:description" content="Control a lip-synced 3D VRM avatar via REST API, Streamable HTTP MCP, Solana Mainnet micropayments, Webhooks, and iframe embedding." />
+  <meta property="og:url" content="https://avatar-docs.agent2x.app/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Agent2Avatar — Overview &amp; Quick Start" />
+  <meta name="twitter:description" content="Public overview, quick start, Solana micropayments, MCP, and iframe embedding guide for Agent2Avatar." />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: #263248;
+      --text: #e5edf7;
+      --muted: #98a8c2;
+      --accent: #ff617f;
+      --accent-2: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --code-bg: #080c13;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", "Noto Sans SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    a {
+      color: var(--accent-2);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+      padding: 0.15em 0.42em;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 23, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fff;
+    }
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: inline-block;
+    }
+    .ver {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+    .lang-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-wrap label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    select {
+      font-family: inherit;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 97, 127, 0.09), rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      line-height: 1.25;
+      color: #fff;
+    }
+    .hero p { margin: 0 0 14px; color: var(--muted); max-width: 78ch; }
+    .endpoint-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+    }
+    .ep-card {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .ep-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .ep-val { font-family: var(--mono); font-size: 12.5px; color: #fff; word-break: break-all; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 22px;
+      scroll-margin-top: 72px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.32rem;
+      color: #fff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    h3 { margin: 20px 0 8px; font-size: 1.02rem; color: #e2e8f0; }
+    p { margin: 0 0 12px; }
+    ul { margin: 8px 0 14px; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    .table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); color: #fff; font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .method {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+    .method.get { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(251, 191, 36, 0.08);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    .callout.info { border-left-color: var(--accent-2); background: rgba(56, 189, 248, 0.08); }
+    .callout.ok { border-left-color: var(--ok); background: rgba(52, 211, 153, 0.08); }
+    .code-box {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 12px 0 16px;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: #101725;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .copy-btn {
+      background: var(--surface-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: #24314a; }
+    .copy-btn.copied { border-color: var(--ok); color: var(--ok); }
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: #dbeafe;
+      tab-size: 2;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .mini-card {
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .mini-card h4 { margin: 0 0 8px; color: #fff; font-size: 0.96rem; }
+    .mini-card a {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      font-size: 13.5px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Agent2Avatar</span>
+        <span class="ver">v1.0.0</span>
+      </div>
+      <nav class="nav-links" id="navLinks"></nav>
+      <div class="lang-wrap">
+        <label for="langSelect" id="langLabel">Language</label>
+        <select id="langSelect" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ja">日本語 - Japanese</option>
+          <option value="zh">中文 - Chinese</option>
+          <option value="es">Español - Spanish</option>
+          <option value="fr">Français - French</option>
+          <option value="pt">Português - Portuguese</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="appRoot"></main>
+
+  <script>
+    (function () {
+      const SUPPORTED = ["en", "ja", "zh", "es", "fr", "pt"];
+      const GITHUB_README = "https://github.com/mura4123/agent2avatar-docs/blob/main/README.md";
+
+      const CODE_CURL = `curl -X POST "https://avatar-api.agent2x.app/api/speak" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "uuid": "550e8400-e29b-41d4-a716-446655440000",
+    "text": "Hello! Welcome to Agent2Avatar.",
+    "emotion": "happy",
+    "lang": "en",
+    "vrm": "D",
+    "motion": "Brief_Wave",
+    "speed": 0.75,
+    "pitch": 1.0,
+    "speak_on_selection": true
+  }'`;
+
+      const CODE_CURL_RES = `{
+  "status": "accepted",
+  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+  "client_connected": false,
+  "launch_url": "https://avatar.agent2x.app/?token=38_CHAR_BASE62_ONE_TIME_TOKEN",
+  "total_queue_count": 1
+}`;
+
+      const CODE_MCP_CONFIG = `{
+  "mcpServers": {
+    "agent2avatar": {
+      "url": "https://avatar-api.agent2x.app/mcp"
+    }
+  }
+}`;
+
+      const CODE_IFRAME = `<iframe
+  src="https://avatar.agent2x.app/?token=YOUR_ONE_TIME_TOKEN"
+  allow="autoplay"
+  style="width: 100%; height: 600px; border: 0; border-radius: 12px;"
+  title="Agent2Avatar Viewer"
+></iframe>`;
+
+      const T = {
+        en: {
+          pageTitle: "Agent2Avatar — Overview & Quick Start",
+          langLabel: "Language",
+          nav: ["Quick Start", "Endpoints", "Limits & Solana", "MCP & iframe", "Terms"],
+          heroTitle: "Agent2Avatar Overview",
+          heroDesc: "Send speech requests from any AI agent via REST API or Streamable HTTP MCP to play lip-synced 3D VRM avatar speech in a browser or iframe viewer.",
+          epApi: "API Base URL", epMcp: "MCP Endpoint (POST only)", epViewer: "3D Avatar Viewer", epWs: "WebSocket Stream",
+          epRecipient: "Solana Merchant Address", epRef: "Full Reference (English)",
+          sQuick: "1. Quick Start (1st Utterance Free Trial)",
+          quickLead: "Every new UUID v4 session gets its 1st utterance without signed_tx. Call POST /api/speak, open the returned launch_url (or embed it in an iframe), and click 'Enable Audio & Start'.",
+          quickNote: "Reuse the same UUID v4 for all calls within a session. launch_url is returned only when client_connected is false; once connected, subsequent utterances stream directly to the existing viewer. For multi-utterance or /api/keepalive sessions, attach signed_tx starting from the 1st utterance.",
+          codeCurlTitle: "cURL — First Utterance (Free Trial)",
+          codeResTitle: "202 Accepted Response",
+          fullRefCallout: "Need Python (solders), Node.js (@solana/web3.js), /api/keepalive, Webhook retry handlers, full parameter rules, or HTTP/WS error codes?",
+          fullRefLink: "Open the complete English reference on GitHub README.md",
+          sEndpoints: "2. API Endpoints",
+          thMethod: "Method", thPath: "Path", thPurpose: "Description",
+          epDescSpeak: "Enqueue Piper TTS synthesis, create/reuse a session, and return launch_url if disconnected.",
+          epDescKeep: "Extend a settled session timeout (11 min) and queue retention (10 min) without speaking (requires signed_tx).",
+          epDescRetry: "Submit a replacement signed_tx once per item within 10s after a payment_retry_required webhook.",
+          epDescMcp: "Streamable HTTP JSON-RPC 2.0 MCP server (speak_avatar, keepalive_session). GET returns 405.",
+          epDescWs: "Single-use 38-char Base62 token WebSocket upgrade (max 1 concurrent connection; duplicate -> 409).",
+          epDescHealth: "Returns service status JSON.",
+          sLimits: "3. Session Limits, Solana Payments & Key Rules",
+          thState: "Session State", thMaxQ: "Max Queued Items", thRet: "Queue Retention", thAlarm: "Inactivity Timeout",
+          stUnsettled: "Unsettled (1st Trial Only)", stSettled: "Settled (>= 1 Paid Tx)",
+          valUnsettledQ: "3 items (4th -> 429)", valUnsettledR: "2 minutes", valUnsettledA: "3 minutes",
+          valSettledQ: "5 items (6th -> 429)", valSettledR: "10 minutes", valSettledA: "11 minutes",
+          lim1: "Solana Mainnet Fee: Fixed 50,000 lamports (0.00005 SOL; approx. 0.5 cents USD at 1 SOL = $100 for reference) per paid utterance (2nd+ or 1st when starting a multi-utterance session) and per /api/keepalive, via SystemProgram.Transfer.",
+          lim2: "0 SOL Non-Charge Guarantee: No SOL is charged on invalid parameters/tx (400), duplicate tx (409), synthesis failure (TTS_FAILED), prior-payment lock (402 / 410), queue/rate limits (429), or failed /api/keepalive.",
+          lim3: "Input & Rate Limits: Max JSON body 3 KB (3072 bytes; 413 if exceeded); 1 req/sec per IP & UUID on /api/speak and /api/keepalive (500 ms per IP on /api/retry-payment). Single sentence only (1–250 chars); langs: ja, en, zh, es, fr, pt; emotions: neutral, happy, angry, sad, relaxed; optional motion: 24 presets (see README.md).",
+          lim4: "Cold Start: After 48h+ inactivity, the 1st request may return TTS_FAILED while the voice server wakes up; wait ~1 minute and retry with a new UUID.",
+          sMcpIframe: "4. MCP & iframe Integration",
+          mcpSummary: "MCP (POST /mcp, Registry ID: app.agent2x/agent2avatar): Streamable HTTP JSON-RPC 2.0 (protocolVersion: 2024-11-05 / 2025-03-26 / 2025-06-18) exposing speak_avatar and keepalive_session. Execution errors return HTTP 200 with result.isError: true.",
+          ifSummary: "iframe Embedding: Content-Security-Policy: frame-ancestors * is enabled on both viewer and WebSocket. Include allow=\"autoplay\", let the user click 'Enable Audio & Start', and use viewer Transparent / Transparent (Black) modes for AR/VR passthrough.",
+          codeMcpTitle: "MCP Client Config (mcp.json)",
+          codeIfTitle: "HTML iframe Example",
+          sTerms: "5. Terms Summary & Credits",
+          t1: "AS-IS & No SLA: Independently operated on a best-effort basis with no SLA. Solana payments are irreversible and non-refundable.",
+          t2: "Integrator Responsibility: Developers and host sites bear full responsibility for AI-generated speech content, host pages, and proper age-gating / zoning.",
+          t3: "Licenses & Credits: Preserve all copyright notices, credits, and Terms links; do not claim official Tsukuyomi-chan or VRoid endorsement; do not extract or resell VRM models or audio.",
+          t4: "Host-Site Credit (Optional): As long as access to 'Guide, Terms & Licenses' in the viewer's top-left Settings (gear icon) remains unobscured, no credit is required on your own website or app. If you choose to display one, you may use: Powered by Agent2Avatar (https://avatar-docs.agent2x.app/).",
+          credVoice: "Voice & Corpus: piper-plus / piper-plus-tsukuyomi-chan (MIT) with Tsukuyomi-chan Corpus (CV. Rei Yumesaki)",
+          credAvatar: "3D Avatar: AvatarSample (VRoid Studio Official Sample Avatar, © pixiv Inc. (VRoid Project), VRM provided by yomox9)",
+          credUi: "Frontend OSS: Built on aituber-kit v1.44.1 (MIT) and ChatVRM (MIT). Full texts at THIRD-PARTY-NOTICES.txt.",
+          copy: "Copy", copied: "Copied!",
+          footer: "Agent2Avatar Overview — https://avatar-docs.agent2x.app/"
+        },
+
+        ja: {
+          pageTitle: "Agent2Avatar — 概要・クイックスタート",
+          langLabel: "言語",
+          nav: ["クイックスタート", "エンドポイント", "制限・Solana決済", "MCP・iframe", "規約・クレジット"],
+          heroTitle: "Agent2Avatar 概要ガイド",
+          heroDesc: "AIエージェントから REST API または Streamable HTTP MCP 経由で発話を送信し、ブラウザや iframe 上の 3D VRM アバターでリップシンク付き音声を即時再生するシステムです。",
+          epApi: "API ベースURL", epMcp: "MCP エンドポイント（POST専用）", epViewer: "3D アバタービューア", epWs: "WebSocket 接続先",
+          epRecipient: "Solana 受取アドレス", epRef: "完全リファレンス（英語正本）",
+          sQuick: "1. クイックスタート（初回1発話 無料トライアル）",
+          quickLead: "新しい UUID v4 セッションの1回目の発話は signed_tx なしで再生できます。POST /api/speak を呼び出し、返却された launch_url を開いて「音声を有効にして開始」を押してください。",
+          quickNote: "同一セッション内では必ず同じ UUID v4 を再利用してください。launch_url は client_connected が false の時だけ返され、接続済み（true）の後は既存画面へ直接配信されます。複数発話や /api/keepalive を使うセッションでは1回目から signed_tx を添付してください。",
+          codeCurlTitle: "cURL — 初回発話（無料トライアル）",
+          codeResTitle: "202 Accepted レスポンス例",
+          fullRefCallout: "Python（solders）・Node.js（@solana/web3.js）・/api/keepalive・Webhook リトライ例、全パラメータ制約、HTTP/WS エラー一覧はこちら：",
+          fullRefLink: "GitHub README.md（英語完全リファレンス）を開く",
+          sEndpoints: "2. API エンドポイント一覧",
+          thMethod: "メソッド", thPath: "パス", thPurpose: "概要",
+          epDescSpeak: "Piper TTS 非同期音声合成をキュー登録し、未接続時は launch_url を返します。",
+          epDescKeep: "既に決済済みセッションのタイムアウト（11分）と保持期限（10分）を発話なしで延長します（signed_tx 必須）。",
+          epDescRetry: "payment_retry_required Webhook 受信から10秒以内に、1アイテムにつき1回だけ署名済み Tx を再送します。",
+          epDescMcp: "Streamable HTTP JSON-RPC 2.0 MCP サーバー（speak_avatar / keepalive_session）。GET は 405。",
+          epDescWs: "38文字 Base62 ワンタイムトークンによる WebSocket 接続（同時接続上限 1、重複時は 409）。",
+          epDescHealth: "サービス稼働確認 JSON を返します。",
+          sLimits: "3. セッション制限・Solana 決済・主要ルール",
+          thState: "セッション状態", thMaxQ: "キュー上限", thRet: "保持期限", thAlarm: "無操作タイムアウト",
+          stUnsettled: "未決済（初回トライアルのみ）", stSettled: "決済済み（1件以上決済完了後）",
+          valUnsettledQ: "最大 3 件（4件目 -> 429）", valUnsettledR: "2 分", valUnsettledA: "3 分",
+          valSettledQ: "最大 5 件（6件目 -> 429）", valSettledR: "10 分", valSettledA: "11 分",
+          lim1: "Solana メインネット料金: 有料発話（2回目以降、および複数発話セッション開始時の1回目）および /api/keepalive 1回あたり固定 50,000 lamports（0.00005 SOL／参考: 1 SOL = $100 換算で約 0.5セント）。SystemProgram.Transfer 形式で署名送信します。",
+          lim2: "0 SOL 非課金保証: パラメータ／Tx エラー（400）、重複 Tx（409）、音声合成失敗（TTS_FAILED）、先行未決済ブロック（402 / 410）、キュー・レート制限（429）、/api/keepalive エラー時は SOL を消費しません。",
+          lim3: "入力・レート制限: JSON ボディ上限 3 KB（3072 bytes、超過時 413）。/api/speak・/api/keepalive は IP/UUID ごとに 1 req/sec（/api/retry-payment は IP ごとに 500 ms）。テキストは原則1文（1〜250文字）、言語は ja/en/zh/es/fr/pt、感情は neutral/happy/angry/sad/relaxed、任意 motion はプリセット24種（一覧は README.md 参照）。",
+          lim4: "スリープ復帰: 48時間以上アクセスがない直後の最初のリクエストは音声サーバー起動待ちのため TTS_FAILED となる場合があります。約1分後に新しい UUID で再実行すると自動復旧します。",
+          sMcpIframe: "4. MCP 連携・iframe 埋め込み",
+          mcpSummary: "MCP（POST /mcp、Registry ID: app.agent2x/agent2avatar）: Streamable HTTP JSON-RPC 2.0（protocolVersion: 2024-11-05 / 2025-03-26 / 2025-06-18）で speak_avatar と keepalive_session を提供。ツール実行エラー時は HTTP 200 のまま result.isError: true を返します。",
+          ifSummary: "iframe 埋め込み: ビューア・WS ともに Content-Security-Policy: frame-ancestors * を返却します。allow=\"autoplay\" を付与し「音声を有効にして開始」を押す運用にしてください。AR/VR 透過向けに背景「透明」「透明(黒)」を備えています。",
+          codeMcpTitle: "MCP クライアント設定例 (mcp.json)",
+          codeIfTitle: "HTML iframe 埋め込み例",
+          sTerms: "5. 利用規約要約 & クレジット",
+          t1: "AS-IS・無保証: 個人開発・ベストエフォート運用であり SLA はありません。Solana 送金は不可逆のため返金不可です。",
+          t2: "組み込み側の責任: 外部アプリ・サイトへ組み込む開発者／運営者は、AI 生成発話内容、ホストページ、および適切な年齢制限・ゾーニングの全責任を負います。",
+          t3: "クレジット・禁止事項: 著作権表示・クレジット・規約導線の隠蔽や削除、公式と誤認させる表現、VRM・音声データの抽出・転売は禁止されています。",
+          t4: "外部サイト側のクレジット（任意）: ビューア左上の設定（歯車アイコン）内にある「操作ガイド・利用規約・ライセンス」へのアクセスを隠さずに利用する限り、組み込み先のサイト・アプリ側へのクレジット表記は不要（任意）です。記載いただける場合は例として Powered by Agent2Avatar (https://avatar-docs.agent2x.app/) をご利用ください。",
+          credVoice: "音声合成・コーパス: piper-plus / piper-plus-tsukuyomi-chan (MIT) / つくよみちゃんコーパス (CV. 夢前黎)",
+          credAvatar: "3D アバター: AvatarSample (VRoid Studio 公式サンプルアバター, © pixiv Inc. (VRoid Project), VRM提供: yomox9)",
+          credUi: "フロントエンド基盤: aituber-kit v1.44.1 (MIT) / ChatVRM (MIT) ベース。全文は THIRD-PARTY-NOTICES.txt を参照してください。",
+          copy: "コピー", copied: "コピー完了",
+          footer: "Agent2Avatar 概要ドキュメント — https://avatar-docs.agent2x.app/"
+        },
+
+        zh: {
+          pageTitle: "Agent2Avatar — 概览与快速开始",
+          langLabel: "语言",
+          nav: ["快速开始", "接口概览", "限额与支付", "MCP 与 iframe", "条款与致谢"],
+          heroTitle: "Agent2Avatar 开发者概览",
+          heroDesc: "通过 REST API 或 Streamable HTTP MCP 从 AI 智能体发送播报请求，在浏览器或 iframe 中驱动支持口型同步的 3D VRM 虚拟形象。",
+          epApi: "API 基础地址", epMcp: "MCP 接口（仅 POST）", epViewer: "3D 虚拟形象界面", epWs: "WebSocket 流地址",
+          epRecipient: "Solana 收款地址", epRef: "完整英文文档（GitHub）",
+          sQuick: "1. 快速开始（首句免费试用）",
+          quickLead: "每个新的 UUID v4 会话的第 1 句无需附带 signed_tx 即可播放。调用 POST /api/speak 后打开返回的 launch_url 并点击“启用音频并开始”。",
+          quickNote: "同一会话内的后续请求请务必复用同一个 UUID v4。仅当 client_connected 为 false 时返回 launch_url；连接后后续语音将直接推送到已打开界面。如需多句对话或使用 /api/keepalive，请从第 1 句起附带 signed_tx。",
+          codeCurlTitle: "cURL — 首句免费试用",
+          codeResTitle: "202 Accepted 响应示例",
+          fullRefCallout: "需要 Python（solders）、Node.js（@solana/web3.js）、/api/keepalive、Webhook 重试示例、完整参数校验及 HTTP/WS 错误码表？",
+          fullRefLink: "前往 GitHub README.md 查看完整英文参考",
+          sEndpoints: "2. API 接口概览",
+          thMethod: "方法", thPath: "路径", thPurpose: "说明",
+          epDescSpeak: "提交文本以异步合成 Piper TTS 语音，未连接时返回 launch_url。",
+          epDescKeep: "在不播报语音的情况下将已结算会话超时延长至 11 分钟、队列保留延长至 10 分钟（需 signed_tx）。",
+          epDescRetry: "收到 payment_retry_required Webhook 后 10 秒内提交一次替代 signed_tx。",
+          epDescMcp: "Streamable HTTP JSON-RPC 2.0 MCP 服务（speak_avatar / keepalive_session）。GET 返回 405。",
+          epDescWs: "使用一次性 38 位 Base62 Token 建立 WebSocket 连接（每会话限 1 路并发，重复返回 409）。",
+          epDescHealth: "返回服务健康状态 JSON。",
+          sLimits: "3. 会话限额、Solana 支付与核心规则",
+          thState: "会话状态", thMaxQ: "最大排队数", thRet: "保留时长", thAlarm: "无操作超时",
+          stUnsettled: "未结算（仅首句试用）", stSettled: "已结算（完成 >=1 次支付）",
+          valUnsettledQ: "3 条（第4条 -> 429）", valUnsettledR: "2 分钟", valUnsettledA: "3 分钟",
+          valSettledQ: "5 条（第6条 -> 429）", valSettledR: "10 分钟", valSettledA: "11 分钟",
+          lim1: "Solana 主网费用：每次付费发言（第 2 句起，及开启多句会话时的第 1 句）及每次 /api/keepalive 固定收费 50,000 lamports（0.00005 SOL；参考：按 1 SOL = $100 约 0.5 美分），通过 SystemProgram.Transfer 支付。",
+          lim2: "零扣费保障：在参数/交易校验失败（400）、重复提交（409）、TTS 失败（TTS_FAILED）、前序未付锁定（402 / 410）、限流或队列已满（429）及 /api/keepalive 失败时均不扣除 SOL。",
+          lim3: "输入与限流：JSON 上限 3 KB（3072 字节，超出返回 413）；/api/speak 与 /api/keepalive 按 IP 与 UUID 限 1 req/sec（/api/retry-payment 按 IP 限 500 ms）。仅限单句（1–250 字符）；语言支持 ja/en/zh/es/fr/pt；表情支持 neutral/happy/angry/sad/relaxed；可选 motion 支持 24 种预设动作（详见 README.md）。",
+          lim4: "冷启动提示：若超过 48 小时无请求，首句可能因唤醒语音服务而返回 TTS_FAILED。等待约 1 分钟后用新 UUID 重试即可恢复。",
+          sMcpIframe: "4. MCP 与 iframe 集成",
+          mcpSummary: "MCP（POST /mcp，Registry ID: app.agent2x/agent2avatar）：基于 Streamable HTTP JSON-RPC 2.0（protocolVersion: 2024-11-05 / 2025-03-26 / 2025-06-18）提供 speak_avatar 与 keepalive_session。工具执行失败时返回 HTTP 200 与 result.isError: true。",
+          ifSummary: "iframe 嵌入：前端与 WebSocket 均返回 Content-Security-Policy: frame-ancestors *。请添加 allow=\"autoplay\" 并引导用户点击“启用音频并开始”；视图支持用于 AR/VR 透视的“透明”和“透明（黑）”模式。",
+          codeMcpTitle: "MCP 客户端配置示例 (mcp.json)",
+          codeIfTitle: "HTML iframe 嵌入代码",
+          sTerms: "5. 条款摘要与第三方署名",
+          t1: "按现状提供（AS-IS）：个人维护，无 SLA 承诺。Solana 链上交易不可逆，概不退还。",
+          t2: "集成方责任：集成或嵌入本服务的开发者与运营者须对 AI 生成内容、宿主页面及年龄分级承担全部责任。",
+          t3: "署名与合规：严禁隐藏或移除版权声明、署名及条款入口；不得冒充 Tsukuyomi-chan 或 VRoid 官方发行；严禁提取或转售 VRM 模型或音频。",
+          t4: "外部网站署名（可选）：只要不隐藏查看器左上角设置（齿轮图标）中的“操作指南・使用条款与授权”访问入口，嵌入方网站或应用端无需额外标注署名（完全可选）。如需标注，可使用示例：Powered by Agent2Avatar (https://avatar-docs.agent2x.app/)。",
+          credVoice: "语音与语料: piper-plus / piper-plus-tsukuyomi-chan (MIT) / Tsukuyomi-chan Corpus (CV. Rei Yumesaki)",
+          credAvatar: "3D 模型: AvatarSample (VRoid Studio 官方示例模型, © pixiv Inc. (VRoid Project), VRM 提供: yomox9)",
+          credUi: "前端框架: 基于 aituber-kit v1.44.1 (MIT) 与 ChatVRM (MIT)。完整声明见 THIRD-PARTY-NOTICES.txt。",
+          copy: "复制", copied: "已复制",
+          footer: "Agent2Avatar 开发者概览 — https://avatar-docs.agent2x.app/"
+        },
+
+        es: {
+          pageTitle: "Agent2Avatar — Resumen e Inicio Rápido",
+          langLabel: "Idioma",
+          nav: ["Inicio Rápido", "Endpoints", "Límites y Solana", "MCP e iframe", "Términos"],
+          heroTitle: "Resumen de Agent2Avatar",
+          heroDesc: "Envía texto desde agentes de IA mediante REST API o Streamable HTTP MCP para reproducir voz sintetizada y sincronización labial en un avatar 3D VRM en navegador o iframe.",
+          epApi: "URL Base API", epMcp: "Endpoint MCP (solo POST)", epViewer: "Visor Avatar 3D", epWs: "Flujo WebSocket",
+          epRecipient: "Dirección Solana receptora", epRef: "Referencia completa (Inglés)",
+          sQuick: "1. Inicio Rápido (1.ª locución gratuita)",
+          quickLead: "Cada nueva sesión UUID v4 reproduce su 1.ª locución sin signed_tx. Llama a POST /api/speak, abre el launch_url devuelto y pulsa 'Activar audio y comenzar'.",
+          quickNote: "Reutiliza el mismo UUID v4 en toda la sesión. launch_url solo se devuelve cuando client_connected es false; tras conectarse, las siguientes frases llegan directo al visor abierto. En sesiones con varias locuciones o /api/keepalive, adjunta signed_tx desde la 1.ª locución.",
+          codeCurlTitle: "cURL — Primera locución (Prueba gratuita)",
+          codeResTitle: "Respuesta 202 Accepted",
+          fullRefCallout: "¿Buscas ejemplos en Python (solders), Node.js (@solana/web3.js), /api/keepalive, reintentos Webhook, validación completa o tabla de errores HTTP/WS?",
+          fullRefLink: "Abrir la referencia completa en inglés en GitHub README.md",
+          sEndpoints: "2. Endpoints de la API",
+          thMethod: "Método", thPath: "Ruta", thPurpose: "Descripción",
+          epDescSpeak: "Encola síntesis Piper TTS asíncrona y devuelve launch_url si el visor está desconectado.",
+          epDescKeep: "Extiende el timeout (11 min) y retención (10 min) de una sesión liquidada sin hablar (requiere signed_tx).",
+          epDescRetry: "Envía un signed_tx de reemplazo una vez por elemento dentro de 10 s tras payment_retry_required.",
+          epDescMcp: "Servidor MCP Streamable HTTP JSON-RPC 2.0 (speak_avatar, keepalive_session). GET devuelve 405.",
+          epDescWs: "Upgrade WebSocket con token único Base62 de 38 caracteres (máx. 1 conexión simultánea; duplicado -> 409).",
+          epDescHealth: "Devuelve el estado del servicio en JSON.",
+          sLimits: "3. Límites de sesión, pagos Solana y reglas clave",
+          thState: "Estado", thMaxQ: "Máx. en cola", thRet: "Retención", thAlarm: "Inactividad",
+          stUnsettled: "Sin liquidar (1.ª prueba)", stSettled: "Liquidada (>=1 pago)",
+          valUnsettledQ: "3 ítems (4.º -> 429)", valUnsettledR: "2 minutos", valUnsettledA: "3 minutos",
+          valSettledQ: "5 ítems (6.º -> 429)", valSettledR: "10 minutos", valSettledA: "11 minutos",
+          lim1: "Tarifa Solana Mainnet: Cobro fijo de 50,000 lamports (0.00005 SOL; aprox. 0.5 centavos USD de referencia a 1 SOL = $100) por locución de pago (2.ª+ o 1.ª al iniciar sesión multi-locución) y por /api/keepalive mediante SystemProgram.Transfer.",
+          lim2: "Garantía 0 SOL: No se cobra SOL ante parámetros/tx inválidos (400), tx repetida (409), fallo TTS (TTS_FAILED), bloqueo previo (402 / 410), límites (429) o fallo en /api/keepalive.",
+          lim3: "Entrada y tasa: Carga JSON máx. 3 KB (3072 bytes; 413 si excede); 1 req/seg por IP y UUID en /api/speak y /api/keepalive (500 ms por IP en /api/retry-payment). Solo una oración (1–250 car.); idiomas: ja, en, zh, es, fr, pt; emociones: neutral, happy, angry, sad, relaxed; motion opcional: 24 animaciones predefinidas (ver README.md).",
+          lim4: "Arranque en frío: Tras 48h+ sin uso, la 1.ª petición puede devolver TTS_FAILED mientras despierta el servidor; espera ~1 min y reintenta con un nuevo UUID.",
+          sMcpIframe: "4. Integración MCP e iframe",
+          mcpSummary: "MCP (POST /mcp, Registry ID: app.agent2x/agent2avatar): Streamable HTTP JSON-RPC 2.0 (protocolVersion: 2024-11-05 / 2025-03-26 / 2025-06-18) con speak_avatar y keepalive_session. Los errores devuelven HTTP 200 con result.isError: true.",
+          ifSummary: "Integración iframe: Tanto el visor como el WebSocket envían Content-Security-Policy: frame-ancestors *. Incluye allow=\"autoplay\" y permite pulsar 'Activar audio y comenzar'. Soporta modos AR Transparente y Transparente (Negro).",
+          codeMcpTitle: "Configuración cliente MCP (mcp.json)",
+          codeIfTitle: "Fragmento HTML iframe",
+          sTerms: "5. Resumen de términos y créditos",
+          t1: "AS-IS sin SLA: Proyecto independiente sin garantías de disponibilidad. Los pagos en Solana son irreversibles.",
+          t2: "Responsabilidad del integrador: Quien integre o incruste el visor responde por el contenido generado por IA, la página anfitriona y la clasificación por edad.",
+          t3: "Licencias: No ocultes ni elimines avisos de copyright, créditos o términos; no lo presentes como oficial de Tsukuyomi-chan o VRoid; no extraigas ni vendas VRM ni audio.",
+          t4: "Crédito en el sitio anfitrión (Opcional): Siempre que se mantenga accesible la sección 'Guía, Términos y Licencias' dentro de Configuración (icono de engranaje arriba a la izquierda del visor), no es obligatorio incluir créditos en tu sitio o aplicación. Si deseas añadir uno, puedes usar: Powered by Agent2Avatar (https://avatar-docs.agent2x.app/).",
+          credVoice: "Voz y Corpus: piper-plus / piper-plus-tsukuyomi-chan (MIT) con Tsukuyomi-chan Corpus (CV. Rei Yumesaki)",
+          credAvatar: "Modelo 3D: AvatarSample (Avatar oficial VRoid Studio, © pixiv Inc. (VRoid Project), VRM por yomox9)",
+          credUi: "Interfaz: Basada en aituber-kit v1.44.1 (MIT) y ChatVRM (MIT). Textos completos en THIRD-PARTY-NOTICES.txt.",
+          copy: "Copiar", copied: "¡Copiado!",
+          footer: "Resumen Agent2Avatar — https://avatar-docs.agent2x.app/"
+        },
+
+        fr: {
+          pageTitle: "Agent2Avatar — Aperçu & Démarrage rapide",
+          langLabel: "Langue",
+          nav: ["Démarrage", "Endpoints", "Limites & Solana", "MCP & iframe", "Conditions"],
+          heroTitle: "Aperçu Agent2Avatar",
+          heroDesc: "Envoyez des requêtes vocales depuis vos agents IA via REST API ou Streamable HTTP MCP pour animer un avatar 3D VRM avec synchronisation labiale dans un navigateur ou un iframe.",
+          epApi: "URL Base API", epMcp: "Endpoint MCP (POST seul)", epViewer: "Viewer Avatar 3D", epWs: "Flux WebSocket",
+          epRecipient: "Adresse Solana destinataire", epRef: "Référence complète (Anglais)",
+          sQuick: "1. Démarrage rapide (1er énoncé gratuit)",
+          quickLead: "Chaque nouvelle session UUID v4 lit son 1er énoncé sans signed_tx. Appelez POST /api/speak, ouvrez le launch_url retourné et cliquez sur 'Activer l'audio et démarrer'.",
+          quickNote: "Réutilisez le même UUID v4 durant toute la session. launch_url n'est renvoyé que si client_connected vaut false ; ensuite les énoncés arrivent directement sur le viewer ouvert. Pour plusieurs énoncés ou /api/keepalive, joignez signed_tx dès le 1er énoncé.",
+          codeCurlTitle: "cURL — Premier énoncé (Essai gratuit)",
+          codeResTitle: "Réponse 202 Accepted",
+          fullRefCallout: "Besoin des exemples Python (solders), Node.js (@solana/web3.js), /api/keepalive, Webhook retry, validation complète et table des erreurs HTTP/WS ?",
+          fullRefLink: "Ouvrir la référence complète en anglais sur GitHub README.md",
+          sEndpoints: "2. Endpoints API",
+          thMethod: "Méthode", thPath: "Chemin", thPurpose: "Description",
+          epDescSpeak: "Met en file la synthèse Piper TTS asynchrone et retourne launch_url si le viewer est déconnecté.",
+          epDescKeep: "Prolonge une session réglée (11 min timeout, 10 min file) sans synthétiser de voix (signed_tx requis).",
+          epDescRetry: "Renvoie un signed_tx une seule fois sous 10 s après un webhook payment_retry_required.",
+          epDescMcp: "Serveur MCP Streamable HTTP JSON-RPC 2.0 (speak_avatar, keepalive_session). GET renvoie 405.",
+          epDescWs: "Connexion WebSocket via jeton unique Base62 de 38 caractères (1 connexion max ; doublon -> 409).",
+          epDescHealth: "Retourne le statut du service en JSON.",
+          sLimits: "3. Limites de session, paiements Solana & règles clés",
+          thState: "État", thMaxQ: "Max en file", thRet: "Rétention", thAlarm: "Expiration",
+          stUnsettled: "Non réglée (1er essai)", stSettled: "Réglée (>=1 paiement)",
+          valUnsettledQ: "3 éléments (4e -> 429)", valUnsettledR: "2 minutes", valUnsettledA: "3 minutes",
+          valSettledQ: "5 éléments (6e -> 429)", valSettledR: "10 minutes", valSettledA: "11 minutes",
+          lim1: "Tarif Solana Mainnet : Fixé à 50 000 lamports (0,00005 SOL ; env. 0,5 cent USD à 1 SOL = 100 $ à titre indicatif) par énoncé payant (2e+, ou 1er d'une session multi-énoncés) et par /api/keepalive via SystemProgram.Transfer.",
+          lim2: "Garantie 0 SOL prélevé : Aucun SOL débité en cas d'erreur paramètre/tx (400), tx déjà utilisée (409), échec TTS (TTS_FAILED), blocage préalable (402 / 410), limite 429 ou échec /api/keepalive.",
+          lim3: "Entrées & débits : Corps JSON max 3 Ko (3072 octets ; 413 sinon) ; 1 req/s par IP et UUID sur /api/speak et /api/keepalive (500 ms par IP sur /api/retry-payment). Phrase unique (1–250 car.) ; langues : ja, en, zh, es, fr, pt ; émotions : neutral, happy, angry, sad, relaxed ; motion optionnel : 24 animations prédéfinies (voir README.md).",
+          lim4: "Démarrage à froid : Après 48h+ d'inactivité, le 1er appel peut renvoyer TTS_FAILED pendant le réveil du serveur ; attendez ~1 minute puis réessayez avec un nouvel UUID.",
+          sMcpIframe: "4. Intégration MCP & iframe",
+          mcpSummary: "MCP (POST /mcp, Registry ID: app.agent2x/agent2avatar) : Streamable HTTP JSON-RPC 2.0 (protocolVersion: 2024-11-05 / 2025-03-26 / 2025-06-18) exposant speak_avatar et keepalive_session. Les erreurs retournent HTTP 200 avec result.isError: true.",
+          ifSummary: "Intégration iframe : Le viewer et le WebSocket envoient Content-Security-Policy: frame-ancestors *. Ajoutez allow=\"autoplay\" et laissez l'utilisateur cliquer sur 'Activer l'audio et démarrer'. Modes AR Transparent / Transparent (Noir) inclus.",
+          codeMcpTitle: "Configuration client MCP (mcp.json)",
+          codeIfTitle: "Exemple HTML iframe",
+          sTerms: "5. Résumé des conditions & crédits",
+          t1: "Tel quel (AS-IS) sans SLA : service indépendant sans garantie de disponibilité. Les paiements Solana sont irréversibles.",
+          t2: "Responsabilité de l'intégrateur : les développeurs/sites hôtes répondent du contenu généré par IA, de la page hôte et de la classification d'âge.",
+          t3: "Licences : ne masquez ni ne supprimez les mentions légales, crédits ou conditions ; ne présentez pas le service comme officiel Tsukuyomi-chan ou VRoid ; n'extrayez ni ne revendez les VRM ou l'audio.",
+          t4: "Crédit sur le site hôte (Optionnel) : Tant que l'accès à « Guide, Conditions et Licences » dans les Paramètres en haut à gauche du viewer (icône engrenage) reste visible, aucune mention n'est requise sur votre site ou application. Si vous souhaitez en afficher une, vous pouvez utiliser : Powered by Agent2Avatar (https://avatar-docs.agent2x.app/).",
+          credVoice: "Voix & Corpus : piper-plus / piper-plus-tsukuyomi-chan (MIT) avec Tsukuyomi-chan Corpus (CV. Rei Yumesaki)",
+          credAvatar: "Avatar 3D : AvatarSample (Avatar officiel VRoid Studio, © pixiv Inc. (VRoid Project), VRM par yomox9)",
+          credUi: "Interface : Basée sur aituber-kit v1.44.1 (MIT) et ChatVRM (MIT). Détails dans THIRD-PARTY-NOTICES.txt.",
+          copy: "Copier", copied: "Copié !",
+          footer: "Aperçu Agent2Avatar — https://avatar-docs.agent2x.app/"
+        },
+
+        pt: {
+          pageTitle: "Agent2Avatar — Visão Geral e Início Rápido",
+          langLabel: "Idioma",
+          nav: ["Início Rápido", "Endpoints", "Limites e Solana", "MCP e iframe", "Termos"],
+          heroTitle: "Visão Geral do Agent2Avatar",
+          heroDesc: "Envie falas de agentes de IA via API REST ou MCP Streamable HTTP para reproduzir áudio sintetizado e sincronização labial em um avatar 3D VRM no navegador ou iframe.",
+          epApi: "URL Base da API", epMcp: "Endpoint MCP (apenas POST)", epViewer: "Visualizador 3D", epWs: "Fluxo WebSocket",
+          epRecipient: "Endereço Solana recebedor", epRef: "Referência completa (Inglês)",
+          sQuick: "1. Início Rápido (1.ª fala gratuita)",
+          quickLead: "Cada nova sessão UUID v4 toca a 1.ª fala sem signed_tx. Envie POST /api/speak, abra o launch_url retornado e clique em 'Ativar áudio e iniciar'.",
+          quickNote: "Reutilize o mesmo UUID v4 em toda a sessão. launch_url só é retornado quando client_connected é false; depois de conectado, novas falas vão direto para a tela aberta. Para sessões com várias falas ou /api/keepalive, anexe signed_tx desde a 1.ª fala.",
+          codeCurlTitle: "cURL — Primeira fala (Teste gratuito)",
+          codeResTitle: "Resposta 202 Accepted",
+          fullRefCallout: "Precisa de exemplos em Python (solders), Node.js (@solana/web3.js), /api/keepalive, Webhook retry, validação completa e tabela de erros HTTP/WS?",
+          fullRefLink: "Abrir referência completa em inglês no GitHub README.md",
+          sEndpoints: "2. Endpoints da API",
+          thMethod: "Método", thPath: "Caminho", thPurpose: "Descrição",
+          epDescSpeak: "Enfileira síntese Piper TTS assíncrona e retorna launch_url se desconectado.",
+          epDescKeep: "Estende o timeout (11 min) e retenção (10 min) de uma sessão liquidada sem falar (exige signed_tx).",
+          epDescRetry: "Envia um signed_tx substituto uma vez em até 10 s após webhook payment_retry_required.",
+          epDescMcp: "Servidor MCP Streamable HTTP JSON-RPC 2.0 (speak_avatar, keepalive_session). GET retorna 405.",
+          epDescWs: "Upgrade WebSocket via token único Base62 de 38 caracteres (máx. 1 conexão simultânea; duplicada -> 409).",
+          epDescHealth: "Retorna JSON de status do serviço.",
+          sLimits: "3. Limites da sessão, pagamentos Solana e regras principais",
+          thState: "Estado", thMaxQ: "Máx. na fila", thRet: "Retenção", thAlarm: "Inatividade",
+          stUnsettled: "Não liquidada (1.º teste)", stSettled: "Liquidada (>=1 pagamento)",
+          valUnsettledQ: "3 itens (4.º -> 429)", valUnsettledR: "2 minutos", valUnsettledA: "3 minutos",
+          valSettledQ: "5 itens (6.º -> 429)", valSettledR: "10 minutos", valSettledA: "11 minutos",
+          lim1: "Taxa Solana Mainnet: Cobrança fixa de 50.000 lamports (0,00005 SOL; aprox. 0,5 centavo USD a 1 SOL = US$ 100 como referência) por fala paga (2.ª+, ou 1.ª ao iniciar sessão com várias falas) e por /api/keepalive via SystemProgram.Transfer.",
+          lim2: "Garantia de 0 SOL gasto: Nenhum SOL é cobrado em erro de parâmetros/tx (400), tx repetida (409), falha de TTS (TTS_FAILED), bloqueio prévio (402 / 410), limite 429 ou falha no /api/keepalive.",
+          lim3: "Entrada e limites: Corpo JSON máx. 3 KB (3072 bytes; 413 se exceder); 1 req/s por IP e UUID em /api/speak e /api/keepalive (500 ms por IP em /api/retry-payment). Frase única (1–250 car.); idiomas: ja, en, zh, es, fr, pt; emoções: neutral, happy, angry, sad, relaxed; motion opcional: 24 animações predefinidas (ver README.md).",
+          lim4: "Cold start: Após 48h+ sem uso, a 1.ª requisição pode retornar TTS_FAILED enquanto o servidor de voz acorda; aguarde ~1 minuto e tente novamente com um novo UUID.",
+          sMcpIframe: "4. Integração MCP e iframe",
+          mcpSummary: "MCP (POST /mcp, Registry ID: app.agent2x/agent2avatar): Streamable HTTP JSON-RPC 2.0 (protocolVersion: 2024-11-05 / 2025-03-26 / 2025-06-18) expondo speak_avatar e keepalive_session. Erros retornam HTTP 200 com result.isError: true.",
+          ifSummary: "Incorporação via iframe: O visualizador e o WebSocket retornam Content-Security-Policy: frame-ancestors *. Inclua allow=\"autoplay\" e permita clicar em 'Ativar áudio e iniciar'. Suporta modos AR Transparente e Transparente (Preto).",
+          codeMcpTitle: "Configuração do cliente MCP (mcp.json)",
+          codeIfTitle: "Snippet HTML iframe",
+          sTerms: "5. Resumo dos termos e créditos",
+          t1: "AS-IS sem SLA: projeto independente sem garantia de disponibilidade. Pagamentos Solana são irreversíveis e não reembolsáveis.",
+          t2: "Responsabilidade do integrador: desenvolvedores e sites hospedeiros respondem integralmente pelo texto gerado por IA, página hospedeira e classificação etária.",
+          t3: "Licenças: não oculte nem remova avisos de direitos autorais, créditos ou termos; não apresente como oficial Tsukuyomi-chan ou VRoid; não extraia nem revenda VRM ou áudio.",
+          t4: "Crédito no site hospedeiro (Opcional): Desde que o acesso a 'Guia, Termos e Licenças' nas Configurações no canto superior esquerdo do visualizador (ícone de engrenagem) permaneça visível, não é necessário exibir créditos no seu site ou aplicativo. Caso queira incluir um, você pode usar: Powered by Agent2Avatar (https://avatar-docs.agent2x.app/).",
+          credVoice: "Voz e Corpus: piper-plus / piper-plus-tsukuyomi-chan (MIT) com Tsukuyomi-chan Corpus (CV. Rei Yumesaki)",
+          credAvatar: "Modelo 3D: AvatarSample (Avatar oficial VRoid Studio, © pixiv Inc. (VRoid Project), VRM por yomox9)",
+          credUi: "Interface: Baseada em aituber-kit v1.44.1 (MIT) e ChatVRM (MIT). Textos completos em THIRD-PARTY-NOTICES.txt.",
+          copy: "Copiar", copied: "Copiado!",
+          footer: "Visão Geral Agent2Avatar — https://avatar-docs.agent2x.app/"
+        }
+      };
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function codeBlock(id, title, code, copyLabel) {
+        return `
+          <div class="code-box">
+            <div class="code-head">
+              <span>${escapeHtml(title)}</span>
+              <button type="button" class="copy-btn" data-copy="${escapeHtml(id)}">${escapeHtml(copyLabel)}</button>
+            </div>
+            <pre><code id="${escapeHtml(id)}">${escapeHtml(code)}</code></pre>
+          </div>
+        `;
+      }
+
+      function detectInitialLang() {
+        try {
+          const saved = localStorage.getItem("a2a_docs_lang");
+          if (saved && SUPPORTED.includes(saved)) return saved;
+        } catch {}
+        const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+        for (const l of list) {
+          const code = String(l).toLowerCase().slice(0, 2);
+          if (code === "jp") return "ja";
+          if (code === "ch") return "zh";
+          if (SUPPORTED.includes(code)) return code;
+        }
+        return "en";
+      }
+
+      function render(lang) {
+        const t = T[lang] || T.en;
+        document.documentElement.lang = lang;
+        document.title = t.pageTitle;
+        document.getElementById("langLabel").textContent = t.langLabel;
+        document.getElementById("langSelect").value = lang;
+
+        const anchors = ["#quick", "#endpoints", "#limits", "#mcp-iframe", "#terms"];
+        document.getElementById("navLinks").innerHTML = t.nav.map((label, i) => `<a href="${anchors[i]}">${escapeHtml(label)}</a>`).join("");
+
+        const html = `
+          <div class="hero">
+            <h1>${escapeHtml(t.heroTitle)}</h1>
+            <p>${escapeHtml(t.heroDesc)}</p>
+            <div class="endpoint-grid">
+              <div class="ep-card"><div class="ep-label">${escapeHtml(t.epApi)}</div><div class="ep-val">https://avatar-api.agent2x.app</div></div>
+              <div class="ep-card"><div class="ep-label">${escapeHtml(t.epMcp)}</div><div class="ep-val">https://avatar-api.agent2x.app/mcp</div></div>
+              <div class="ep-card"><div class="ep-label">${escapeHtml(t.epViewer)}</div><div class="ep-val"><a href="https://avatar.agent2x.app/" target="_blank" rel="noreferrer">https://avatar.agent2x.app/</a></div></div>
+              <div class="ep-card"><div class="ep-label">${escapeHtml(t.epWs)}</div><div class="ep-val">wss://avatar-api.agent2x.app/ws?token=&lt;token&gt;</div></div>
+              <div class="ep-card"><div class="ep-label">${escapeHtml(t.epRecipient)}</div><div class="ep-val">83bSzXaGbx9WzHRJXZpERtKt71EnyQrJ5mdyG2WM9dGV</div></div>
+              <div class="ep-card"><div class="ep-label">${escapeHtml(t.epRef)}</div><div class="ep-val"><a href="${GITHUB_README}" target="_blank" rel="noreferrer">agent2avatar-docs / README.md ↗</a></div></div>
+            </div>
+          </div>
+
+          <section id="quick">
+            <h2>${escapeHtml(t.sQuick)}</h2>
+            <p>${escapeHtml(t.quickLead)}</p>
+            <div class="callout info">${escapeHtml(t.quickNote)}</div>
+            ${codeBlock("c-curl", t.codeCurlTitle, CODE_CURL, t.copy)}
+            ${codeBlock("c-res", t.codeResTitle, CODE_CURL_RES, t.copy)}
+            <div class="callout ok">
+              ${escapeHtml(t.fullRefCallout)}
+              <a href="${GITHUB_README}" target="_blank" rel="noreferrer"><strong>${escapeHtml(t.fullRefLink)} ↗</strong></a>
+            </div>
+          </section>
+
+          <section id="endpoints">
+            <h2>${escapeHtml(t.sEndpoints)}</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>${escapeHtml(t.thMethod)}</th><th>${escapeHtml(t.thPath)}</th><th>${escapeHtml(t.thPurpose)}</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="method">POST</span></td><td><code>/api/speak</code></td><td>${escapeHtml(t.epDescSpeak)}</td></tr>
+                  <tr><td><span class="method">POST</span></td><td><code>/api/keepalive</code></td><td>${escapeHtml(t.epDescKeep)}</td></tr>
+                  <tr><td><span class="method">POST</span></td><td><code>/api/retry-payment</code></td><td>${escapeHtml(t.epDescRetry)}</td></tr>
+                  <tr><td><span class="method">POST</span></td><td><code>/mcp</code></td><td>${escapeHtml(t.epDescMcp)}</td></tr>
+                  <tr><td><span class="method get">GET</span></td><td><code>/ws?token=...</code></td><td>${escapeHtml(t.epDescWs)}</td></tr>
+                  <tr><td><span class="method get">GET</span></td><td><code>/health</code></td><td>${escapeHtml(t.epDescHealth)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="limits">
+            <h2>${escapeHtml(t.sLimits)}</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>${escapeHtml(t.thState)}</th><th>${escapeHtml(t.thMaxQ)}</th><th>${escapeHtml(t.thRet)}</th><th>${escapeHtml(t.thAlarm)}</th></tr></thead>
+                <tbody>
+                  <tr><td>${escapeHtml(t.stUnsettled)}</td><td>${escapeHtml(t.valUnsettledQ)}</td><td>${escapeHtml(t.valUnsettledR)}</td><td>${escapeHtml(t.valUnsettledA)}</td></tr>
+                  <tr><td>${escapeHtml(t.stSettled)}</td><td>${escapeHtml(t.valSettledQ)}</td><td>${escapeHtml(t.valSettledR)}</td><td>${escapeHtml(t.valSettledA)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li>${escapeHtml(t.lim1)}</li>
+              <li>${escapeHtml(t.lim2)}</li>
+              <li>${escapeHtml(t.lim3)}</li>
+              <li>${escapeHtml(t.lim4)}</li>
+            </ul>
+          </section>
+
+          <section id="mcp-iframe">
+            <h2>${escapeHtml(t.sMcpIframe)}</h2>
+            <ul>
+              <li>${escapeHtml(t.mcpSummary)}</li>
+              <li>${escapeHtml(t.ifSummary)}</li>
+            </ul>
+            ${codeBlock("c-mcp", t.codeMcpTitle, CODE_MCP_CONFIG, t.copy)}
+            ${codeBlock("c-if", t.codeIfTitle, CODE_IFRAME, t.copy)}
+          </section>
+
+          <section id="terms">
+            <h2>${escapeHtml(t.sTerms)}</h2>
+            <ul>
+              <li>${escapeHtml(t.t1)}</li>
+              <li>${escapeHtml(t.t2)}</li>
+              <li>${escapeHtml(t.t3)}</li>
+              <li>${escapeHtml(t.t4)}</li>
+            </ul>
+            <div class="two-col">
+              <div class="mini-card">
+                <h4>Piper Plus:つくよみちゃん</h4>
+                <p>${escapeHtml(t.credVoice)}</p>
+                <a href="https://tyc.rei-yumesaki.net/" target="_blank" rel="noreferrer">https://tyc.rei-yumesaki.net/</a>
+              </div>
+              <div class="mini-card">
+                <h4>VRoid Studio Sample Avatar</h4>
+                <p>${escapeHtml(t.credAvatar)}</p>
+                <a href="https://hub.vroid.com/characters/2175138617022572467" target="_blank" rel="noreferrer">https://hub.vroid.com/characters/2175138617022572467</a>
+              </div>
+              <div class="mini-card">
+                <h4>aituber-kit / ChatVRM / OSS</h4>
+                <p>${escapeHtml(t.credUi)}</p>
+                <a href="https://avatar.agent2x.app/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noreferrer">https://avatar.agent2x.app/THIRD-PARTY-NOTICES.txt</a>
+              </div>
+            </div>
+          </section>
+
+          <footer>
+            ${escapeHtml(t.footer)} ·
+            <a href="${GITHUB_README}" target="_blank" rel="noreferrer">GitHub README.md</a> ·
+            <a href="https://avatar-docs.agent2x.app/llms.txt" target="_blank" rel="noreferrer">llms.txt</a> ·
+            <a href="https://avatar-docs.agent2x.app/openapi.json" target="_blank" rel="noreferrer">openapi.json</a> ·
+            <a href="https://avatar-docs.agent2x.app/server.json" target="_blank" rel="noreferrer">server.json</a>
+          </footer>
+        `;
+
+        document.getElementById("appRoot").innerHTML = html;
+
+        document.querySelectorAll(".copy-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const target = document.getElementById(btn.getAttribute("data-copy"));
+            if (!target) return;
+            const text = target.textContent || "";
+            let ok = false;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              try {
+                await navigator.clipboard.writeText(text);
+                ok = true;
+              } catch {}
+            }
+            if (!ok) {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              try { ok = document.execCommand("copy"); } catch {}
+              document.body.removeChild(ta);
+            }
+            if (ok) {
+              btn.textContent = t.copied;
+              btn.classList.add("copied");
+              setTimeout(() => {
+                btn.textContent = t.copy;
+                btn.classList.remove("copied");
+              }, 1600);
+            }
+          });
+        });
+      }
+
+      const initialLang = detectInitialLang();
+      render(initialLang);
+
+      document.getElementById("langSelect").addEventListener("change", (e) => {
+        const next = e.target.value;
+        if (!SUPPORTED.includes(next)) return;
+        try { localStorage.setItem("a2a_docs_lang", next); } catch {}
+        render(next);
+      });
+    })();
+  </script>
+</body>
+</html>
