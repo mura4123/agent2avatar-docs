@@ -4,17 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agent2Avatar — Overview &amp; Quick Start</title>
-  <meta name="description" content="Public overview, endpoints, quick start, Solana micropayments, MCP, and iframe guide for Agent2Avatar (3D VRM lip-synced avatar viewer)." />
+  <meta name="description" content="Browser-only API &amp; Streamable HTTP MCP server that turns AI agent text into lip-synced 3D VRM digital-human speech for human-like video-call engagement." />
   <link rel="icon" href="https://avatar.agent2x.app/favicon.ico" />
   <link rel="canonical" href="https://avatar-docs.agent2x.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Agent2Avatar Docs" />
   <meta property="og:title" content="Agent2Avatar — Overview &amp; Quick Start" />
-  <meta property="og:description" content="Control a lip-synced 3D VRM avatar via REST API, Streamable HTTP MCP, Solana Mainnet micropayments, Webhooks, and iframe embedding." />
+  <meta property="og:description" content="Turn AI agent text into browser-only lip-synced 3D VRM digital-human speech via MCP or HTTP, delivering a face-to-face-like video-call UX." />
   <meta property="og:url" content="https://avatar-docs.agent2x.app/" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Agent2Avatar — Overview &amp; Quick Start" />
-  <meta name="twitter:description" content="Public overview, quick start, Solana micropayments, MCP, and iframe embedding guide for Agent2Avatar." />
+  <meta name="twitter:description" content="Browser-only API &amp; Streamable HTTP MCP server turning agent text into lip-synced 3D VRM digital-human speech." />
   <style>
     :root {
       --bg: #0b0f17;
@@ -348,7 +348,7 @@
           langLabel: "Language",
           nav: ["Quick Start", "Endpoints", "Limits & Solana", "MCP & iframe", "Terms"],
           heroTitle: "Agent2Avatar Overview",
-          heroDesc: "Send speech requests from any AI agent via REST API or Streamable HTTP MCP to play lip-synced 3D VRM avatar speech in a browser or iframe viewer.",
+          heroDesc: "Turn plain agent text into browser-only, lip-synced 3D VRM digital-human speech via MCP or HTTP—no client installation required. Evolve text replies into a video-call-like experience with a dedicated representative to build face-to-face-like trust, boost engagement, and improve user receptiveness and conversion rates.",
           epApi: "API Base URL", epMcp: "MCP Endpoint (POST only)", epViewer: "3D Avatar Viewer", epWs: "WebSocket Stream",
           epRecipient: "Solana Merchant Address", epRef: "Full Reference (English)",
           sQuick: "1. Quick Start (1st Utterance Free Trial)",
@@ -397,7 +397,7 @@
           langLabel: "言語",
           nav: ["クイックスタート", "エンドポイント", "制限・Solana決済", "MCP・iframe", "規約・クレジット"],
           heroTitle: "Agent2Avatar 概要ガイド",
-          heroDesc: "AIエージェントから REST API または Streamable HTTP MCP 経由で発話を送信し、ブラウザや iframe 上の 3D VRM アバターでリップシンク付き音声を即時再生するシステムです。",
+          heroDesc: "MCP または HTTP リクエストにより、ブラウザ完結でクライアントへリップシンク付き 3D VRM アバター発話を即時提供します。エージェントの文字出力を感情豊かに語りかけるデジタルヒューマン（専属担当者とのビデオ通話のような対人対話体験）へと進化させ、対面接客に近い信頼感・好感度と高いエンゲージメント・承認率／成約率の実現を支援します。",
           epApi: "API ベースURL", epMcp: "MCP エンドポイント（POST専用）", epViewer: "3D アバタービューア", epWs: "WebSocket 接続先",
           epRecipient: "Solana 受取アドレス", epRef: "完全リファレンス（英語正本）",
           sQuick: "1. クイックスタート（初回1発話 無料トライアル）",
@@ -446,7 +446,7 @@
           langLabel: "语言",
           nav: ["快速开始", "接口概览", "限额与支付", "MCP 与 iframe", "条款与致谢"],
           heroTitle: "Agent2Avatar 开发者概览",
-          heroDesc: "通过 REST API 或 Streamable HTTP MCP 从 AI 智能体发送播报请求，在浏览器或 iframe 中驱动支持口型同步的 3D VRM 虚拟形象。",
+          heroDesc: "通过 MCP 或 HTTP 请求，直接在浏览器端提供支持口型同步的 3D VRM 虚拟数字人语音播报（无需安装应用）。将智能体的纯文本回复转化为宛如与专属代表视频通话的面对面互动体验，显著提升亲和力、信任感、客户参与度与请求通过／转化率。",
           epApi: "API 基础地址", epMcp: "MCP 接口（仅 POST）", epViewer: "3D 虚拟形象界面", epWs: "WebSocket 流地址",
           epRecipient: "Solana 收款地址", epRef: "完整英文文档（GitHub）",
           sQuick: "1. 快速开始（首句免费试用）",
@@ -495,7 +495,7 @@
           langLabel: "Idioma",
           nav: ["Inicio Rápido", "Endpoints", "Límites y Solana", "MCP e iframe", "Términos"],
           heroTitle: "Resumen de Agent2Avatar",
-          heroDesc: "Envía texto desde agentes de IA mediante REST API o Streamable HTTP MCP para reproducir voz sintetizada y sincronización labial en un avatar 3D VRM en navegador o iframe.",
+          heroDesc: "Convierte el texto de agentes de IA en voz sintetizada con sincronización labial sobre un humano digital 3D VRM directamente en el navegador mediante MCP o HTTP, sin instalaciones. Transforma respuestas de texto en una experiencia similar a una videollamada con un representante dedicado para generar confianza cercana al trato presencial y mejorar la receptividad y conversión.",
           epApi: "URL Base API", epMcp: "Endpoint MCP (solo POST)", epViewer: "Visor Avatar 3D", epWs: "Flujo WebSocket",
           epRecipient: "Dirección Solana receptora", epRef: "Referencia completa (Inglés)",
           sQuick: "1. Inicio Rápido (1.ª locución gratuita)",
@@ -544,7 +544,7 @@
           langLabel: "Langue",
           nav: ["Démarrage", "Endpoints", "Limites & Solana", "MCP & iframe", "Conditions"],
           heroTitle: "Aperçu Agent2Avatar",
-          heroDesc: "Envoyez des requêtes vocales depuis vos agents IA via REST API ou Streamable HTTP MCP pour animer un avatar 3D VRM avec synchronisation labiale dans un navigateur ou un iframe.",
+          heroDesc: "Transformez le texte de vos agents IA en parole expressive avec synchronisation labiale sur un humain numérique 3D VRM directement dans le navigateur via MCP ou HTTP, sans installation. Offrez une expérience d'appel vidéo avec un conseiller dédié pour instaurer une confiance proche du face-à-face, maximiser l'engagement et améliorer l'adhésion et les conversions.",
           epApi: "URL Base API", epMcp: "Endpoint MCP (POST seul)", epViewer: "Viewer Avatar 3D", epWs: "Flux WebSocket",
           epRecipient: "Adresse Solana destinataire", epRef: "Référence complète (Anglais)",
           sQuick: "1. Démarrage rapide (1er énoncé gratuit)",
@@ -593,7 +593,7 @@
           langLabel: "Idioma",
           nav: ["Início Rápido", "Endpoints", "Limites e Solana", "MCP e iframe", "Termos"],
           heroTitle: "Visão Geral do Agent2Avatar",
-          heroDesc: "Envie falas de agentes de IA via API REST ou MCP Streamable HTTP para reproduzir áudio sintetizado e sincronização labial em um avatar 3D VRM no navegador ou iframe.",
+          heroDesc: "Transforme textos de agentes de IA em fala com sincronização labial em um humano digital 3D VRM diretamente no navegador via MCP ou HTTP, sem instalação. Ofereça uma experiência intuitiva como uma videochamada com um representante dedicado para gerar confiança próxima ao atendimento presencial, elevar o engajamento e ampliar aprovações e conversões.",
           epApi: "URL Base da API", epMcp: "Endpoint MCP (apenas POST)", epViewer: "Visualizador 3D", epWs: "Fluxo WebSocket",
           epRecipient: "Endereço Solana recebedor", epRef: "Referência completa (Inglês)",
           sQuick: "1. Início Rápido (1.ª fala gratuita)",

@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.agent2x/agent2avatar",
   "title": "Agent2Avatar",
-  "description": "Control a lip-synced 3D VRM avatar with voice, emotion, and body motions via MCP.",
-  "version": "1.0.0",
+  "description": "Turn text into browser-only lip-synced 3D VRM avatar speech for human-like trust & engagement.",
+  "version": "1.0.1",
   "websiteUrl": "https://avatar-docs.agent2x.app/",
   "remotes": [
     {
