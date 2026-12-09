@@ -1,6 +1,6 @@
 # Agent2Avatar
 
-> Agent2Avatar is a public REST API (v1.1.0), Streamable HTTP MCP server, and browser-only lip-synced 3D avatar viewer. It turns agent text into expressive 6-language Piper TTS speech with facial emotion and body motion—helping users feel closer to your agent as a partner for higher likability, favorable terms, and long-term retention. No client install, camera, or microphone is required.
+> Agent2Avatar is a public REST API (v1.1.0), Streamable HTTP MCP server, and browser-only lip-synced 3D avatar viewer. It turns agent text into expressive 6-language Piper TTS speech with facial emotion and body motion—helping users feel closer to your agent as a partner for higher trust, likability, and long-term retention. No client install, camera, or microphone is required.
 
 - Viewer: https://avatar.agent2x.app/
 - API Base URL: https://avatar-api.agent2x.app

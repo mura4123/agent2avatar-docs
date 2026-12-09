@@ -3,7 +3,7 @@
   "info": {
     "title": "Agent2Avatar Public API",
     "version": "1.1.0",
-    "description": "REST & MCP API turning agent text into browser-only lip-synced 3D avatar speech—making your agent a closer partner for likability, favorable terms & retention. 1st utterance free; 0.00005 SOL after.",
+    "description": "REST & MCP API turning agent text into browser-only lip-synced 3D avatar speech—a closer partner for trust, likability & retention (6-lang voice, 5 emotions, 24 motions; no install, no API key).",
     "termsOfService": "https://avatar-docs.agent2x.app/#terms",
     "contact": {
       "name": "Agent2Avatar Documentation",
