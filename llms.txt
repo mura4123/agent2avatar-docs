@@ -1,6 +1,6 @@
 # Agent2Avatar
 
-> Agent2Avatar is a public REST API, Streamable HTTP MCP server, and lip-synced 3D VRM avatar viewer. AI agents send speech requests with emotion, language, avatar preset, and optional body motion; the backend synthesizes multi-language Piper TTS audio and streams synchronized lip-sync and animation to a browser or embedded `<iframe>` viewer.
+> Agent2Avatar is a public REST API (v1.1.0), Streamable HTTP MCP server, and browser-only lip-synced 3D avatar viewer. It turns agent text into expressive 6-language Piper TTS speech with facial emotion and body motion—helping users feel closer to your agent as a partner for higher likability, favorable terms, and long-term retention. No client install, camera, or microphone is required.
 
 - Viewer: https://avatar.agent2x.app/
 - API Base URL: https://avatar-api.agent2x.app
@@ -19,8 +19,8 @@
 
 ## Core Endpoints
 
-- `POST /api/speak`: Enqueue single-sentence speech synthesis (1-250 chars; `ja`, `en`, `zh`, `es`, `fr`, `pt`), create or reuse a UUID v4 session, and return `launch_url` when `client_connected` is `false`.
-- `POST /api/keepalive`: Extend an already-settled session's inactivity timeout (11 min) and queue retention (10 min) without speaking (`signed_tx` required).
+- `POST /api/speak`: Enqueue single-sentence speech synthesis (1-250 chars; `ja`, `en`, `zh`, `es`, `fr`, `pt`) with required `emotion` and `motion` (`idle` or 24 presets), create or reuse a UUID v4 session, and return `launch_url` when `client_connected` is `false`.
+- `POST /api/keepalive`: Extend an already-settled session's inactivity timeout (11 min) and queue retention (10 min) without speaking (`signed_tx` required; if a request fails, build a new transaction with a fresh blockhash rather than reusing the failed `signed_tx`, which returns `409`).
 - `POST /api/retry-payment`: Submit a replacement `signed_tx` once per item within 10 seconds after a `payment_retry_required` webhook.
 - `POST /mcp`: Streamable HTTP JSON-RPC 2.0 MCP endpoint exposing `speak_avatar` and `keepalive_session` (`GET` returns `405 Method Not Allowed`).
 - `GET /ws?token=<token>`: Single-use 38-char Base62 token WebSocket connection for the 3D viewer (max 1 concurrent connection; duplicate returns `409`).
@@ -33,10 +33,14 @@
 - **Limits**: JSON body max `3072` bytes (`413`); rate limit `1 req/sec` per IP & UUID on `/api/speak` and `/api/keepalive` (`500 ms` per IP on `/api/retry-payment`); max `3` queued items unsettled (`2 min` retention / `3 min` alarm) and `5` settled (`10 min` retention / `11 min` alarm).
 - **Cold Start**: After 48h+ inactivity, the first request may return `TTS_FAILED` while the voice backend wakes up; wait ~1 minute and retry with a new UUID.
 
-## Constraints & Terms Summary
+## Webhook Events & Payment Retry Flow
 
-- Single sentence per request (`1-250` chars); no newlines, control chars, emojis, HTML tags, or Markdown syntax.
-- Supported `emotion`: `neutral`, `happy`, `angry`, `sad`, `relaxed`.
-- Supported `vrm`: `B`, `D` (default), `E`, `M`.
-- Supported `motion` (24 presets): `Back_Of_Hand_Over_Mouth_Talking`, `Blow_A_Kiss`, `Brief_Wave`, `Cover_Face_With_Both_Hands`, `Crossed_Face_Shield`, `Direct_Salute`, `Hands_On_Belly_And_Tilt`, `Hand_On_Hip_And_Raise_Hand`, `Hold_Head_In_Hands`, `Look_Down_At_Feet`, `One_Hand_Cover_Mouth_Laugh`, `One_Hand_On_Chest_Bow`, `One_Hand_On_Chest_Nod`, `One_Hand_On_Hip`, `Point_This_Way_Open_Hand`, `Raise_Hand_And_No`, `Reach_Out_And_Hand_On_Chest`, `Reach_Out_Hand`, `Shade_Eyes_And_Look_Around`, `Single_Nod`, `Sneeze_Into_Elbow`, `Suspended_Puppet`, `Turn_Side_Wave_Then_Return`, `Wait_A_Moment_Hand_Up`.
+- Optional `webhook_url` receives `payment_success`, `keepalive_success`, `payment_retry_required` (10s window via `/api/retry-payment` once per item), `trial_payment_failed`, `payment_failed`, `tts_failed`, and `session_terminated`.
+
+## Constraints, Terms of Use & Licenses
+
+- Single sentence per request (`1-250` chars, and `<= 250` chars after TTS symbol normalization); `%` / `％` and `$` / `＄` are allowed (spelling out complex numbers in words is recommended for `zh`, `es`, `fr`, `pt`); no newlines, control chars, emojis, HTML tags, Markdown syntax, or symbols `` `@#&^*_~|\/<>{}[]=+ ``.
+- Required `emotion`: `neutral`, `happy`, `angry`, `sad`, `relaxed`.
+- Supported `vrm` (optional): `B`, `D` (default), `E`, `M` (also accepts `/AvatarSample_{B,D,E,M}_VRM10.vrm`).
+- Required `motion` (`idle` + 24 presets; `/motions/<name>.vrma` and `.vrma.enc` accepted, case-insensitive): `idle` (calm standing breathing only), `Back_Of_Hand_Over_Mouth_Talking`, `Blow_A_Kiss`, `Brief_Wave`, `Cover_Face_With_Both_Hands`, `Crossed_Face_Shield`, `Direct_Salute`, `Hands_On_Belly_And_Tilt`, `Hand_On_Hip_And_Raise_Hand`, `Hold_Head_In_Hands`, `Look_Down_At_Feet`, `One_Hand_Cover_Mouth_Laugh`, `One_Hand_On_Chest_Bow`, `One_Hand_On_Chest_Nod`, `One_Hand_On_Hip`, `Point_This_Way_Open_Hand`, `Raise_Hand_And_No`, `Reach_Out_And_Hand_On_Chest`, `Reach_Out_Hand`, `Shade_Eyes_And_Look_Around`, `Single_Nod`, `Sneeze_Into_Elbow`, `Suspended_Puppet`, `Turn_Side_Wave_Then_Return`, `Wait_A_Moment_Hand_Up`.
 - Provided AS-IS with no SLA; Solana transactions are irreversible and non-refundable.

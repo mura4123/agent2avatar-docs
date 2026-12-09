@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Agent2Avatar Public API",
-    "version": "1.0.0",
-    "description": "Public REST API and Streamable HTTP MCP server for controlling a lip-synced 3D VRM avatar with 6-language Piper TTS, facial expressions, and 24 preset body motions. Viewer connects via wss://avatar-api.agent2x.app/ws?token=<one_time_token>. Every new UUID v4 session receives its 1st utterance free without signed_tx; paid utterances (2nd+ or multi-utterance sessions from the 1st call) and /api/keepalive require a pre-signed Solana Mainnet SystemProgram.Transfer transaction of 50,000 lamports (0.00005 SOL) to 83bSzXaGbx9WzHRJXZpERtKt71EnyQrJ5mdyG2WM9dGV. No SOL is charged on validation, replay, synthesis, rate-limit, or failed keepalive responses.",
+    "version": "1.1.0",
+    "description": "REST & MCP API turning agent text into browser-only lip-synced 3D avatar speech—making your agent a closer partner for likability, favorable terms & retention. 1st utterance free; 0.00005 SOL after.",
     "termsOfService": "https://avatar-docs.agent2x.app/#terms",
     "contact": {
       "name": "Agent2Avatar Documentation",
@@ -75,7 +75,7 @@
             }
           },
           "400": {
-            "description": "Invalid JSON, UUID v4, text rules, parameter enum/type, or forbidden webhook_url.",
+            "description": "Invalid JSON, UUID v4, text rules (including >250 chars after TTS symbol normalization), parameter enum/type, or forbidden webhook_url.",
             "content": {
               "application/json": {
                 "schema": {
@@ -175,7 +175,7 @@
             }
           },
           "409": {
-            "description": "Session is unsettled (keepalive requires >= 1 settled utterance) or duplicate transaction signature detected (0 SOL charged).",
+            "description": "Session is unsettled (keepalive requires >= 1 settled utterance) or duplicate transaction signature detected (0 SOL charged; after any failure, retry with a newly built and signed transaction).",
             "content": {
               "application/json": {
                 "schema": {
@@ -384,7 +384,7 @@
     "schemas": {
       "SpeakRequest": {
         "type": "object",
-        "required": ["uuid", "text", "emotion", "lang"],
+        "required": ["uuid", "text", "emotion", "motion", "lang"],
         "properties": {
           "uuid": {
             "type": "string",
@@ -395,26 +395,27 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 250,
-            "description": "Single sentence to speak (1-250 chars; no newlines, HTML tags, emojis, or Markdown)."
+            "description": "Single sentence to speak (1-250 chars, and <= 250 chars after TTS symbol normalization; % and $ allowed; no newlines, HTML tags, emojis, or Markdown)."
           },
           "emotion": {
             "type": "string",
             "enum": ["neutral", "happy", "angry", "sad", "relaxed"],
-            "description": "Avatar facial expression."
+            "description": "Avatar facial expression / emotional tone."
           },
           "lang": {
             "type": "string",
             "enum": ["ja", "jp", "en", "zh", "ch", "es", "fr", "pt"],
-            "description": "Speech and UI language (jp->ja and ch->zh aliases normalized)."
+            "description": "Speech and UI language (jp->ja and ch->zh aliases normalized; spelling out complex numbers in words is recommended for zh, es, fr, and pt)."
           },
           "vrm": {
             "type": "string",
             "enum": ["B", "D", "E", "M"],
-            "description": "Optional preset character model (default: viewer preset D)."
+            "description": "Optional preset character model (B, D, E, or M; /AvatarSample_{B,D,E,M}_VRM10.vrm also accepted; default: viewer preset D)."
           },
           "motion": {
             "type": "string",
             "enum": [
+              "idle",
               "Back_Of_Hand_Over_Mouth_Talking",
               "Blow_A_Kiss",
               "Brief_Wave",
@@ -440,7 +441,7 @@
               "Turn_Side_Wave_Then_Return",
               "Wait_A_Moment_Hand_Up"
             ],
-            "description": "Optional one-shot preset body motion played during speech."
+            "description": "Required body motion (choose one of the 24 presets for greetings/key points or 'idle' for calm standing breathing; /motions/<name>.vrma and .vrma.enc paths also accepted)."
           },
           "speed": {
             "type": "number",
@@ -641,7 +642,7 @@
           },
           "version": {
             "type": "string",
-            "example": "1.0.0"
+            "example": "1.1.0"
           }
         }
       },
